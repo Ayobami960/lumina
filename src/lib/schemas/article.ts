@@ -5,7 +5,15 @@ const urlOrEmpty = z
     .string()
     .trim()
     .refine(
-        (value) => value === "" || /^(https?:\/\/\/uploads\/)/.test(value),
+        (value) => {
+            if (value === "") return true;
+            try {
+                const url = new URL(value);
+                return url.protocol === "http:" || url.protocol === "https:";
+            } catch {
+                return false;
+            }
+        },
         "Use an http(s) URL or an uploaded file."
 );
 
@@ -28,7 +36,7 @@ export const articleSchema = z.object({
     tags: z.array(z.string().trim().min(1).max(30)).max(8),
     status: z.enum(["DRAFT", "PUBLISHED", "SCHEDULED"]),
     scheduledAt: z.string().optional(),
-    videUrl: urlOrEmpty,
+    videoUrl: urlOrEmpty,
     audioUrl: urlOrEmpty,
     keyPoints: z.array(z.string().trim().max(220, "Keep each key point under 220 characters")).max(5).optional(),
     quizTitle: z.string().trim().max(120).optional(),
@@ -41,7 +49,7 @@ export const articleSchema = z.object({
     if (value.status === "SCHEDULED") {
         const time = value.scheduledAt ? new Date(value.scheduledAt) : null;
         if (!time || Number.isNaN(time.getTime())) {
-            ctv.addIssue({ code: "custom", message: "Pick a publish time", path: ["scheduleAt"]
+            ctv.addIssue({ code: "custom", message: "Pick a publish time", path: ["scheduledAt"]
             });
         } 
     }
@@ -67,6 +75,11 @@ export const taxoneBySchema = z.object({
     description: z.string().trim().max(180).optional(),
 });
 
+
+export const taxonomySchema = z.object({
+    name: z.string().trim().min(2).max(40),
+    description: z.string().trim().max(180).optional(),
+})
 
 export type ArticleInput = z.infer<typeof articleSchema>;
 export type SettingsInput = z.infer<typeof settingsSchema>;

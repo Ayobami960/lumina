@@ -1,4 +1,3 @@
-
 export type ArticleStatusName = "DRAFT" | "PUBLISHED" | "SCHEDULED";
 
 
@@ -27,7 +26,7 @@ const SAFE_URL = /^(https?:\/\/|mailte:|\/upload\/)/;
 export function slugify(input: string): string {
     const slug = input
         .toLocaleLowerCase()
-        .normalize("NFXD")
+        .normalize("NFKD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "")
@@ -71,12 +70,16 @@ function safeUrl(value: unknown): string | null {
 
 export function sanitizeDoc(input: unknown): RichDoc {
     const source = input && typeof input === 'object' ? (input as RichNode) : {};
-    const content = Array.isArray(source.content) ? source.content.map(sanitizeDoc) : [];
+    const content = Array.isArray(source.content) ? source.content.flatMap((node) => {
+        const sanitized = sanitizeNode(node);
+        return sanitized ? [sanitized] : [];
+    }) : [];
     return {type: "doc", content};
 }
 
 
-function sanitizeNode(node: RichNode): RichNode{
+function sanitizeNode(node: RichNode): RichNode | null {
+    if (node.type === "table" && !node.content?.length) return null;
     const next: RichNode = {type: node.type};
     if (typeof node.text === "string") next.text = node.text;
     if (node.attrs) {
@@ -101,7 +104,12 @@ function sanitizeNode(node: RichNode): RichNode{
             return [{ type: "link", attrs: { ...mark.attrs, href}}];
         });
     }
-    if (node.content) next.content = node.content.map(sanitizeNode);
+    if (node.content) {
+        next.content = node.content.flatMap((child) => {
+            const sanitized = sanitizeNode(child);
+            return sanitized ? [sanitized] : [];
+        });
+    }
     return next;
 }
 
@@ -165,7 +173,7 @@ function paragraphNode(text: string): RichNode {
 }
 
 function tableNode(lines: string[]): RichNode {
-    const rows = lines.filter((line) => !/^\|?\s*:?.{2,}/.test(line)).map((line) =>
+    const rows = lines.filter((line) => !/^\|?\s*:?[-]{3,}:?\s*(?:\|\s*:?[-]{3,}:?\s*)*\|?$/.test(line)).map((line) =>
             line.replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim()),
     );
     return {
@@ -174,7 +182,7 @@ function tableNode(lines: string[]): RichNode {
             type: "tableRow",
             content: cells.map((cell) => ({
                 type: row === 0 ? "tableHeader" : "tableCell",
-                attrs: { col_span: 1, row_span: 1, col_width: null},
+                attrs: { colspan: 1, rowspan: 1, colwidth: null},
                 content: [paragraphNode(cell)]
             })),
         })),
@@ -186,7 +194,7 @@ function blockNodes(block: string): RichNode[] {
     const text = block.trim();
     if (!text) return [];
     const  lines = text.split("\n");
-    const heading = /^(#(2,3)) (.+)$/.exec(text);
+    const heading = /^(#{2,3}) (.+)$/.exec(text);
     if (heading && lines.length === 1) {
         return [{ type: "heading", attrs: { level: heading[1].length }, content: inlineNodes(
             heading[2].trim()) }];
@@ -278,31 +286,86 @@ function blockNodes(block: string): RichNode[] {
     return result;  
  }
 
- export type OutlineItem = { id: string; text: string; level: 2 | 3};
 
- /** Top-level heading in document order, with ids that stay unique when titles repeat.  */
- export function articleOutline(doc: RichDoc): OutlineItem[]{
-    const seen = new Map<string, number>();
-    return (doc.content ?? []).flatMap((node) => {
-        if (node.type !== "heading") return [];
-        const text = (node.content ?? []).map((part) => part.text ?? "").join("").trim();
-        if (!text) return [];
-        const base = slugify(text);
-        const count = seen.get(base) ?? 0;
-        seen.set(base, count + 1);
-        const level = node.attrs?.level === 3 ? 3 : 2;
-        return [{ id: count ? `${base}-${count + 1}` : base, text, level}];
-    })
- }
+export type OutlineItem = {
+  id: string;
+  text: string;
+  level: 2 | 3;
+};
+
+/**
+ * Generates a unique table of contents from a Tiptap document. 
+ * Top-level heading in document order, with ids that stay unique when titles repeat. 
+ */
+export function articleOutline(doc: RichDoc): OutlineItem[] {
+  const seen = new Map<string, number>();
+  const outline: OutlineItem[] = [];
+
+  function visit(nodes: RichDoc["content"]): void {
+    for (const node of nodes ?? []) {
+      if (node.type === "heading") {
+        const text = (node.content ?? [])
+          .map((part) => part.text ?? "")
+          .join("")
+          .trim();
+
+        const level = node.attrs?.level;
+
+        if (text && (level === 2 || level === 3)) {
+          const base = slugify(text);
+          const count = seen.get(base) ?? 0;
+
+          seen.set(base, count + 1);
+
+          outline.push({
+            id: count === 0 ? base : `${base}-${count + 1}`,
+            text,
+            level,
+          });
+        }
+      }
+
+      if (node.content?.length) {
+        visit(node.content);
+      }
+    }
+  }
+
+  visit(doc.content);
+
+  return outline;
+}
 
  /**  Add outline ids to rendered `<h2>'/</h2>` tags, which appear in the order as the outline*/
- export function withHeadingIds(html: string, outline: OutlineItem[]): string {
-    let index = 0;
-    return html.replace(/<h([23])(?=[\s>])/g, (tag, level: string) => {
-        const item = outline[index++];
-        return item && String(item.level) === level ? `<h${level} id="${item.id}"` : tag;
-    });
- }
+
+export function withHeadingIds(
+  html: string,
+  outline: OutlineItem[]
+): string {
+  let index = 0;
+
+  return html.replace(
+    /<h([23])(?=[\s>])([^>]*)>/gi,
+    (match, level: string, attributes: string) => {
+      const item = outline[index];
+
+      if (!item || String(item.level) !== level) {
+        return match;
+      }
+
+      index++;
+
+      // Avoid duplicate IDs.
+      const cleanAttributes = attributes.replace(
+        /\s+id=(["']).*?\1/gi,
+        ""
+      );
+
+      return `<h${level}${cleanAttributes} id="${item.id}">`;
+    }
+  );
+}
+
 
 
 

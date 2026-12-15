@@ -1,6 +1,6 @@
 export type ReactionKind = "LIKE" | "DISLIKE";
 
-export type Reactions = { likes: number; dislikes: number; mine: ReactionKind | null};
+export type Reactions = { likes: number; dislikes: number; mime: ReactionKind | null};
 
 
 export type CommentAuthor = {
@@ -29,11 +29,11 @@ export type ThreadSort = "top" | "newest";
 /** Pressing the active reaction clears it; pressing the other one switches. */
 export function applyReaction(current: Reactions, kind: ReactionKind): Reactions {
     const next = { ...current};
-    if (current.mine === "LIKE") next.likes -= 1;
-    if (current.mine === "DISLIKE") next.dislikes -= 1;
-    next.mine = current.mine === kind ? null : kind;
-    if (next.mine === "LIKE") next.likes += 1;
-    if (next.mine === "DISLIKE") next.dislikes += 1;
+    if (current.mime === "LIKE") next.likes -= 1;
+    if (current.mime === "DISLIKE") next.dislikes -= 1;
+    next.mime = current.mime === kind ? null : kind;
+    if (next.mime === "LIKE") next.likes += 1;
+    if (next.mime === "DISLIKE") next.dislikes += 1;
     return next;
 }
 

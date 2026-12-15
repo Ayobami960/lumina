@@ -254,4 +254,5 @@ pnpm exec prisma migrate status
 pnpm exec prisma generate
  -->
 
+<!-- smoke-test-password-2026 -->
 

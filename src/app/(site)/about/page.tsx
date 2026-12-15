@@ -29,11 +29,13 @@ async function About() {
       <div className="mt-10 grid gap-4">
         <section className="rounded-2xl border border-border bg-card p-5">
           <h2 className="text-lg font-semibold">The issue</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Stories on engineering, design, product, and the tools people finish. Each piece can carry audio, video, and a short quiz.</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Stories on engineering, design, product, and the tools people finish. Each piece can carry audio, 
+            video, and a short quiz.</p>
         </section>
         <section className="rounded-2xl border border-border bg-card p-5">
           <h2 className="text-lg font-semibold">The desk</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Sign in to save stories, keep a reading history, and see quiz scores. Writers file drafts. An editor publishes them.</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Sign in to save stories, keep a reading history, 
+            and see quiz scores. Writers file drafts. An editor publishes them.</p>
         </section>
       </div>
       <div className="mt-8 flex flex-wrap gap-3">

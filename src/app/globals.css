@@ -5,6 +5,8 @@
 
 @custom-variant dark (&:is(.dark *));
 
+
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -223,6 +225,8 @@ input:disabled {
 }
 
 :root {
+  --font-open-sans: ui-sans-serif;
+  --font-geist-mono: ui-monospace;
   --font-serif: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -351,6 +355,11 @@ input:disabled {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Match the carousel's reduced-motion behavior: no lingering slide fade. */
+  .hero-slide {
+    transition-duration: 0ms !important;
+  }
+
   .hero-zoom,
   .hero-word > span,
   .hero-rise,
@@ -674,3 +683,6 @@ input:disabled {
   outline: 2px solid color-mix(in oklab, var(--primary) 60%, transparent);
   outline-offset: -2px;
 }
+
+
+

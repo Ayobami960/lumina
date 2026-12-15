@@ -3,7 +3,7 @@ import { Geist, Geist_Mono, Inter, Open_Sans } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { siteUrl } from "@/lib/seo";
-import { cn } from "@/lib/utils";
+
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
@@ -43,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistMono.variable} ${openSans.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col "  cz-shortcut-listen="true">
         <Providers>
           {children}
         </Providers>

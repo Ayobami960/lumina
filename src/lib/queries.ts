@@ -292,7 +292,7 @@ export async function getReadingBasis(userId: string): Promise<ArticleCardData[]
 
 
 /** Visible comments for a story. nested one level deep. with like counts and the viewer's likes */
-export async function getCoversation(articleId: string, viewerId?: string): Promise<ThreadComment[]>{
+export async function getConversation(articleId: string, viewerId?: string): Promise<ThreadComment[]>{
     const rows = await prisma.comment.findMany({
         where: { articleId, hidden: false, user: { banned: false }},
         orderBy: { createdAt: "asc"},
@@ -322,12 +322,12 @@ export async function getCoversation(articleId: string, viewerId?: string): Prom
 
 
 export async function getReactions(articleId: string, viewerId?: string): Promise<Reactions>{
-    const [counts, mine] = await Promise.all([
+    const [counts, mime] = await Promise.all([
         prisma.articleReaction.groupBy({ by: ["kind"], where: { articleId }, _count: { _all: true}}),
         viewerId ? prisma.articleReaction.findUnique({ where: { userId_articleId: { userId: viewerId, articleId} }, select: { kind: true}}) : null,
     ]);
     const count = (kind: ReactionKind) => counts.find((row) => row.kind === kind)?._count._all ?? 0;
-    return {likes: count("LIKE"), dislikes: count("DISLIKE"), mine: mine?.kind ?? null};
+    return {likes: count("LIKE"), dislikes: count("DISLIKE"), mime: mime?.kind ?? null};
 }
 
 

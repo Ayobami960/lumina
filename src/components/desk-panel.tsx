@@ -1,0 +1,1 @@
+export const deskPanel = "rounded-[22px] bg-card text-card-foreground shadow-[0_10px_30px_-24px_rgba(12,12,14,0.28)]"

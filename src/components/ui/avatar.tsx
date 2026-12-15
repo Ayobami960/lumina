@@ -1,7 +1,9 @@
 "use client"
 
 import * as React from "react"
+import Image, { type ImageProps } from "next/image"
 import { cn } from "cn"
+import { isAllowedImageSource } from "@/components/content-image"
 
 function Avatar({
   className,
@@ -25,22 +27,55 @@ function Avatar({
 
 type ImageState = "loading" | "loaded" | "error"
 
-function AvatarImage({ className, ...props }: React.ComponentProps<"img">) {
-  const [state, setState] = React.useState<ImageState>(
-    props.src ? "loading" : "error"
-  )
+type AvatarImageProps = Omit<
+  ImageProps,
+  "src" | "fill" | "width" | "height" | "onLoad" | "onError"
+> & {
+  src?: string | null
+  onLoad?: ImageProps["onLoad"]
+  onError?: ImageProps["onError"]
+}
+
+function AvatarImage({
+  className,
+  onLoad,
+  onError,
+  src: source,
+  alt = "",
+  ...props
+}: AvatarImageProps) {
+  const src = typeof source === "string" && isAllowedImageSource(source)
+    ? source
+    : undefined
+  const [loadedSource, setLoadedSource] = React.useState<string | null>(null)
+  const [failedSource, setFailedSource] = React.useState<string | null>(null)
+  const state: ImageState = !src || failedSource === src
+    ? "error"
+    : loadedSource === src
+      ? "loaded"
+      : "loading"
+
   return (
-    <img
+    <Image
+      {...props}
       data-slot="avatar-image"
-      alt={props.alt || ""}
+      alt={alt}
       data-state={state}
-      onLoad={() => setState("loaded")}
-      onError={() => setState("error")}
+      onLoad={(event) => {
+        setLoadedSource(src ?? null)
+        onLoad?.(event)
+      }}
+      onError={(event) => {
+        setFailedSource(src ?? null)
+        onError?.(event)
+      }}
       className={cn(
         "peer aspect-square size-full rounded-full object-cover data-[state=error]:hidden",
         className
       )}
-      {...props}
+      src={src ?? "/file.svg"}
+      fill
+      sizes="40px"
     />
   )
 }

@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import type { Role } from "@prisma/client";
 import { auth } from "@/auth";
+import { homeForRole } from "@/lib/roles";
 import { prisma } from './prisma';
 
 
@@ -26,7 +27,7 @@ export  async function requireUser () {
 
 export async function requireRole(roles: Role[]) {
     const user = await requireUser();
-    if (!roles.includes(user.role)) redirect("/");
+    if (!roles.includes(user.role)) redirect(homeForRole(user.role));
     return user;
 };
 

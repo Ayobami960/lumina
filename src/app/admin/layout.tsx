@@ -22,7 +22,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 async function Frame({ children }: { children: React.ReactNode }) {
     const user = await requireRole(["ADMIN"]);
     return (
-        <DashboardShell desk="writer" user={{ name: user.name, image: user.image, role: user.role}}>
+        <DashboardShell desk="admin" user={{ name: user.name, image: user.image, role: user.role}}>
             <Suspense fallback={<PageSkeleton/>}>{children}</Suspense>
         </DashboardShell>
     )

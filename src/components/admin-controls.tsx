@@ -9,7 +9,7 @@ import {AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, A
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
-import { setArticleStatus, setUserBanned, updateUserRole} from "@/types"
+import { setArticleStatus, setUserBanned, updateUserRole} from "@/lib/actions"
 import type { RoleName } from "@/types"; 
 
 export function RoleSelect({ userId, role, self }: {userId: string; role: RoleName; self?: boolean}){
@@ -19,7 +19,7 @@ export function RoleSelect({ userId, role, self }: {userId: string; role: RoleNa
         <Select
             value={role}
             isDisabled={pending || self}
-            onValueChange={(next) => 
+            onSelectionChange={(next) => 
                 startTransition((async () => {
                     const result = await updateUserRole(userId, next as RoleName);
                     if (!result.ok) toast.error(result.error);
@@ -33,8 +33,8 @@ export function RoleSelect({ userId, role, self }: {userId: string; role: RoleNa
             </SelectTrigger>
             <SelectContent>
                 <SelectItem value="USER">Reader</SelectItem>
-                <SelectItem value="WRITER">Reader</SelectItem>
-                <SelectItem value="ADMIN">Reader</SelectItem>
+                <SelectItem value="WRITER">Writer</SelectItem>
+                <SelectItem value="ADMIN">Admin</SelectItem>
             </SelectContent>
 
         </Select>

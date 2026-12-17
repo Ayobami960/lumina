@@ -1,7 +1,7 @@
 import React, { Suspense } from "react";
 import { DeskChrome, DeskNote, } from "@/components/desk-chrome";
 import { PageSkeleton } from "@/components/page-skeleton";
-import { requireUser } from "@/lib/auth-guards";
+import { requireRole } from "@/lib/auth-guards";
 import { getAttempts, getBookmarks, getHistory, getNotifications } from "@/lib/queries";
 import { pageMetadata } from "@/lib/seo";
 
@@ -21,7 +21,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 }
 
 async function Frame({ children }: { children: React.ReactNode }) {
-    const user = await requireUser();
+    const user = await requireRole(["USER"]);
     const [history, saved, attempts, alerts] = await Promise.all([getHistory(user.id),
         getBookmarks(user.id), getAttempts(user.id), getNotifications(user.id)]);
         const news: DeskNote[] = alerts.map((item) => ({

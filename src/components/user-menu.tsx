@@ -1,4 +1,3 @@
-
 "use client";
 
 import { signOut } from "next-auth/react";
@@ -6,8 +5,11 @@ import {
   Bookmark,
   Clock3,
   FolderTree,
+  Heart,
   ListChecks,
   LogOut,
+  Mail,
+  MessageSquare,
   PenLine,
   Settings,
   UserRound,
@@ -57,6 +59,10 @@ function initials(name: string): string {
       : "";
 
   return `${first}${last}`.toUpperCase();
+}
+
+function roleLabel(role: RoleName): string {
+  return role === "USER" ? "Reader" : role === "WRITER" ? "Writer" : "Admin";
 }
 
 interface UserMenuProps {
@@ -165,7 +171,7 @@ export function UserMenu({
               </p>
 
               <span className="mt-1 inline-flex rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-medium capitalize text-primary">
-                {role.toLowerCase()}
+                {roleLabel(role)}
               </span>
             </div>
           </div>
@@ -173,39 +179,45 @@ export function UserMenu({
 
         <DropdownMenuSeparator />
 
-        {/* User workspace */}
-        <DropdownMenuGroup>
-          <DropdownMenuLabel className="px-2 pt-1 uppercase tracking-[0.14rem]">
-            Desk
-          </DropdownMenuLabel>
+        {/* Reader workspace */}
+        {role === "USER" && (
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="px-2 pt-1 uppercase tracking-[0.14rem]">
+              Desk
+            </DropdownMenuLabel>
 
-          {menuLink("/dashboard", <Bookmark />, "Saved")}
+            {menuLink("/dashboard", <Bookmark />, "Saved")}
 
-          {menuLink(
-            "/dashboard/history",
-            <Clock3 />,
-            "History"
-          )}
+            {menuLink(
+              "/dashboard/history",
+              <Clock3 />,
+              "History"
+            )}
 
-          {menuLink(
-            "/dashboard/quizzes",
-            <ListChecks />,
-            "Quizzes"
-          )}
+            {menuLink(
+              "/dashboard/quizzes",
+              <ListChecks />,
+              "Quizzes"
+            )}
 
-          {menuLink(
-            "/dashboard/settings",
-            <UserRound />,
-            "Profile"
-          )}
-        </DropdownMenuGroup>
+            {menuLink(
+              "/dashboard/following",
+              <Heart />,
+              "Following"
+            )}
+
+            {menuLink(
+              "/dashboard/settings",
+              <UserRound />,
+              "Profile"
+            )}
+          </DropdownMenuGroup>
+        )}
 
         {/* Writer workspace */}
-        {role !== "USER" && (
+        {role === "WRITER" && (
           <DropdownMenuGroup>
-            <DropdownMenuSeparator />
-
-            <DropdownMenuLabel className="px-2 pt-3 uppercase tracking-[0.14em]">
+            <DropdownMenuLabel className="px-2 pt-1 uppercase tracking-[0.14em]">
               Writer
             </DropdownMenuLabel>
 
@@ -228,9 +240,7 @@ export function UserMenu({
         {/* Admin workspace */}
         {role === "ADMIN" && (
           <DropdownMenuGroup>
-            <DropdownMenuSeparator />
-
-            <DropdownMenuLabel className="px-2 pt-3 uppercase tracking-[0.14em]">
+            <DropdownMenuLabel className="px-2 pt-1 uppercase tracking-[0.14em]">
               Admin
             </DropdownMenuLabel>
 
@@ -246,6 +256,18 @@ export function UserMenu({
               "/admin/content",
               <Settings />,
               "Content"
+            )}
+
+            {menuLink(
+              "/admin/comments",
+              <MessageSquare />,
+              "Comments"
+            )}
+
+            {menuLink(
+              "/admin/subscribers",
+              <Mail />,
+              "Newsletter"
             )}
 
             {menuLink(

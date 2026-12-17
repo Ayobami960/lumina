@@ -32,7 +32,7 @@ async function Analytics() {
     return (
         <div className="space-y-8">
             <DeskHeading title="Analytics" description="A small picture of the publication."/>
-            <div className="grid gap-3 sm:grid-col-2 xl:grid-cols-5">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
                 {cards.map((card) => (
                     <Card key={card.label} className="rounded-2xl">
                         <CardContent>
@@ -65,12 +65,12 @@ async function Analytics() {
                                         {index + 1}
                                     </span>
                                     <div className="min-w-0">
-                                        <Link href={`article/${article.slug}`} className="line-clamp-1 text-sm
+                                        <Link href={`/article/${article.slug}`} className="line-clamp-1 text-sm
                                         font-medium hover:text-primary">
                                             {article.title}
                                         </Link>
                                         <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
-                                            <div className="h-full order-left rounded-full bg-primary
+                                            <div className="h-full rounded-full bg-primary
                                             motion-safe:animate-[desk-fill_0.6s_ease-out]" style={{width: `${(
                                                 article.viewCount / top ) * 100}%`}}/>
                                         </div>

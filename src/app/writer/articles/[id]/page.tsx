@@ -19,10 +19,10 @@ export default function EditArticlePage({ params }: { params: Promise<{ id: stri
 
 
 async function Editor({ params }: { params: Promise<{ id: string }> }) {
-    const user = await requireRole(["WRITER", "ADMIN"]);
+    const user = await requireRole(["WRITER"]);
     const { id } = await params;
     const [article, categories] = await Promise.all([
-        getEditorArticle(id, user.id, user.role === "ADMIN"),
+        getEditorArticle(id, user.id, false),
         getCategories(),
     ]);
 

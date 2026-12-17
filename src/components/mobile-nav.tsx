@@ -16,9 +16,11 @@ export function MobileNav({ user }: { user: { name: string; role: RoleName } | n
   const router = useRouter();
   const desks = user
     ? [
-        { href: "/dashboard", label: "Your desk", icon: LayoutGrid },
-        ...(user.role !== "USER" ? [{ href: "/writer", label: "Writer desk", icon: PenLine }] : []),
-        ...(user.role === "ADMIN" ? [{ href: "/admin", label: "Admin", icon: ShieldCheck }] : []),
+        user.role === "ADMIN"
+          ? { href: "/admin", label: "Admin", icon: ShieldCheck }
+          : user.role === "WRITER"
+            ? { href: "/writer", label: "Writer desk", icon: PenLine }
+            : { href: "/dashboard", label: "Your desk", icon: LayoutGrid },
       ]
     : [];
 

@@ -7,7 +7,7 @@ import { mediaLimit, mediaTypes} from "@/lib/media";
 // The browser asks for its folder before uploading. since the upload path is chosen client-side.
 export async function GET() {
     const user = await currentUser();
-    if (!user || (user.role !== "WRITER" && user.role !== "ADMIN")) {
+    if (!user || user.role !== "WRITER") {
         return NextResponse.json({ error: "Sign in as a writer to upload"}, { status: 401});
     }
     return NextResponse.json({ folder: mediaFolder(user.id)});
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
             request,
             onBeforeGenerateToken: async (pathname) => {
                 const user = await currentUser();
-                if (!user || (user.role !== "WRITER" && user.role !== "ADMIN")) {
+                if (!user || user.role !== "WRITER") {
                     throw new Error("Sign in as a writer to upload")
                 }
                 if (!pathname.startsWith(`${mediaFolder(user.id)}/`) || pathname.includes("--"))

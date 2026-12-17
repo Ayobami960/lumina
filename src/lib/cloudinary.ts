@@ -1,31 +1,11 @@
 
 import "server-only";
 
-import { createHash } from "node:crypto";
+import { CLOUDINARY_FOLDER, cloudinarySignature } from "./cloudinary-utils";
 
-const FOLDER = "lumina";
+export { cloudinaryImage, cloudinarySignature, mediaFolder } from "./cloudinary-utils";
 
-// Each writer upload under their own folder, so a stored public id or blob path proves who uploaded it.
-export function mediaFolder(userId: string): string {
-  return `${FOLDER}/${userId}`;
-}
-
- // Generate a Cloudinary API signature.
-
-export function cloudinarySignature(
-  params: Record<string, string | number>,
-  secret: string
-): string {
-  const serialized = Object.keys(params)
-    .sort()
-    .map((key) => `${key}=${params[key]}`)
-    .join("&");
-
-  return createHash("sha1")
-    .update(`${serialized}${secret}`, "utf8")
-    .digest("hex");
-}
-
+const FOLDER = CLOUDINARY_FOLDER;
 
  // Retrieve Cloudinary environment configuration.
 
@@ -56,23 +36,6 @@ export function cloudinarySign(folder: string) {
         folder,
         signature: cloudinarySignature({ folder, timestamp }, creds.secret)
     };
-}
-
-
-export function cloudinaryImage(value: string, publicId: string, cloud: string, folder = FOLDER): URL | null {
-    if (!publicId.startsWith(`${folder}/`) || publicId.includes("..") || publicId.length > 200)
-        return null;
-
-    try {
-        const url = new URL(value);
-        const path = decodeURIComponent(url.pathname);
-        const owned = path.startsWith(`/${cloud}/image/upload/`) && (path.includes(`/${publicId}`)
-    || path.endsWith(`/${publicId}`));
-    if (url.protocol !== "https:" || url.hostname !== "res.cloudinary.com" || !owned) return null;
-    return url;
-    } catch {
-        return null;
-    }
 }
 
 

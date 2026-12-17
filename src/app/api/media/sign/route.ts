@@ -5,7 +5,7 @@ import { cloudinarySign, mediaFolder } from "@/lib/cloudinary";
 
 export async function POST() {
     const user = await currentUser();
-    if (!user || (user.role !== "WRITER" && user.role !== "ADMIN")) {
+    if (!user || user.role !== "WRITER") {
         return NextResponse.json({ error: "Sign in as a writer to upload"}, { status: 403});
     }
     const signed = cloudinarySign(mediaFolder(user.id));

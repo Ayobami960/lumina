@@ -14,7 +14,7 @@ import type { Reactions, ThreadComment } from "@/lib/conversation";
 import { prisma } from "./prisma";
 import { clientIp, rateLimit } from "./rate-limit";
 import { siteUrl } from "@/lib/seo";
-import { requireRole, requireUser, currentUser } from "@/lib/auth-guards";
+import { requireRole, currentUser } from "@/lib/auth-guards";
 import { isPublic, plainText, sanitizeDoc, scoreQuiz, slugify } from "./logic";
 import { profileSchema, registerSchema } from "./schemas/auth";
 import { articleSchema, questionSchema, settingsSchema, taxonomySchema } from "@/lib/schemas/article";
@@ -178,7 +178,7 @@ export async function registerUser(input: unknown): Promise<ActionResult> {
 // }
 
 export async function saveArticle(input: unknown): Promise<ActionResult<{ id: string; slug: string }>> {
-    const user = await requireRole(["WRITER", "ADMIN"]);
+    const user = await requireRole(["WRITER"]);
     const parsed = articleSchema.safeParse(input);
     if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
     const data = parsed.data;
@@ -190,7 +190,7 @@ export async function saveArticle(input: unknown): Promise<ActionResult<{ id: st
 
     const existing = articleId
         ? await prisma.article.findFirst({
-            where: { id: articleId, ...(user.role === "ADMIN" ? {} : { authorId: user.id }) },
+            where: { id: articleId, authorId: user.id },
             select: { id: true, publishedAt: true },
         })
         : null;
@@ -279,12 +279,12 @@ export async function saveArticle(input: unknown): Promise<ActionResult<{ id: st
 
 
 export async function deleteArticle(id: string): Promise<ActionResult> {
-    const user = await requireRole(["WRITER", "ADMIN"]);
+    const user = await requireRole(["WRITER"]);
     const article = await prisma.article.findUnique({
         where: { id },
         select: { id: true, authorId: true },
     });
-    if (!article) return { ok: false, error: "Story not found" };
+    if (!article || article.authorId !== user.id) return { ok: false, error: "Story not found" };
     await prisma.article.delete({ where: { id } });
     bustContent();
     return { ok: true };
@@ -313,7 +313,7 @@ export async function recordView(slug: string): Promise<void> {
     if (!article || !isPublic(article.status, article.scheduledAt)) return;
     await prisma.article.update({ where: { id: article.id }, data: { viewCount: { increment: 1 } } });
     const user = await currentUser();
-    if (!user) return;
+    if (!user || user.role !== "USER") return;
     await prisma.readingHistory.upsert({
         where: { userId_articleId: { userId: user.id, articleId: article.id } },
         update: { readAt: new Date() },
@@ -323,7 +323,7 @@ export async function recordView(slug: string): Promise<void> {
 }
 
 export async function toggleBookmark(articleId: string): Promise<ActionResult<{ saved: boolean }>> {
-    const user = await requireUser();
+    const user = await requireRole(["USER"]);
     const where = { userId_articleId: { userId: user.id, articleId } };
     const existing = await prisma.bookmark.findUnique({ where, select: { userId: true } });
     if (existing) {
@@ -341,7 +341,7 @@ export async function submitQuiz(
     quizId: string,
     answers: number[],
 ): Promise<ActionResult<{ score: number; total: number; detail: boolean[] }>> {
-    const user = await requireUser();
+    const user = await requireRole(["USER"]);
     const quiz = await prisma.quiz.findUnique({ where: { id: quizId } });
     if (!quiz) return { ok: false, error: "Quiz not found" };
     const questions = questionSchema.array().safeParse(quiz.questions);
@@ -355,7 +355,7 @@ export async function submitQuiz(
 }
 
 export async function updateProfile(input: unknown): Promise<ActionResult> {
-    const user = await requireUser();
+    const user = await requireRole(["USER"]);
     const parsed = profileSchema.safeParse(input);
     if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
     const { name, bio, dateOfBirth, location, website, phone } = parsed.data;
@@ -407,7 +407,7 @@ export async function setUserBanned(userId: string, banned: boolean): Promise<Ac
 }
 
 export async function createCategory(input: unknown): Promise<ActionResult> {
-    await requireRole(["WRITER", "ADMIN"]);
+    await requireRole(["WRITER"]);
     const parsed = taxonomySchema.safeParse(input);
     if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
     await prisma.category.upsert({
@@ -424,7 +424,7 @@ export async function createCategory(input: unknown): Promise<ActionResult> {
 }
 
 export async function createTag(name: string): Promise<ActionResult> {
-    await requireRole(["WRITER", "ADMIN"]);
+    await requireRole(["WRITER"]);
     const parsed = taxonomySchema.pick({ name: true }).safeParse({ name });
     if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
     await prisma.category.upsert({
@@ -440,8 +440,7 @@ export async function createTag(name: string): Promise<ActionResult> {
 
 
 export async function toggleFollow(kind: "CATEGORY" | "AUTHOR", targetId: string): Promise<ActionResult<{ following: boolean }>> {
-    const user = await currentUser();
-    if (!user) return { ok: false, error: "Sign in to follow" };
+    const user = await requireRole(["USER"]);
     if (kind === "AUTHOR" && targetId === user.id) return { ok: false, error: "You cannot follow yourself" };
     const exists = kind === "CATEGORY"
         ? await prisma.category.findUnique({ where: { id: targetId }, select: { id: true } })
@@ -460,7 +459,7 @@ export async function toggleFollow(kind: "CATEGORY" | "AUTHOR", targetId: string
 
 export async function markNotificationsRead(): Promise<void> {
     const user = await currentUser();
-    if (!user) return;
+    if (!user || user.role !== "USER") return;
     await prisma.notification.updateMany({
         where: {
             userId: user.id, readAt: null, createdAt: {
@@ -669,7 +668,7 @@ export async function subscribe(input: unknown): Promise<ActionResult<{ message:
 }
 
 export async function setNewsletter(on: boolean): Promise<ActionResult> {
-    const user = await requireUser();
+    const user = await requireRole(["USER"]);
     if (on) {
         await prisma.subscriber.upsert({
             where: { email: user.email },

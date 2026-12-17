@@ -7,7 +7,7 @@ import { mediaRecordSchema } from "@/lib/schemas/media";
 import { NextResponse } from "next/server";
 
 function writer(user: { role: string } | null) {
-    return user && (user.role === "WRITER" || user.role === "ADMIN");
+    return user?.role === "WRITER";
 }
 
 export async function GET(request: Request) {
@@ -17,7 +17,7 @@ export async function GET(request: Request) {
     const kind = new URL(request.url).searchParams.get("kind");
     const rows = await prisma.media.findMany({
         where: {
-            ...(user.role === "ADMIN" ? {} : { userId: user.id }),
+            userId: user.id,
             ...(kind === "IMAGE" || kind === "AUDIO" || kind === "VIDEO" ? { kind: kind as MediaKind } : {}),
         },
         orderBy: { createdAt: "desc"},

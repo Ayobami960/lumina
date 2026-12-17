@@ -4,7 +4,7 @@ import { FollowToggle } from "@/components/follow-toggle";
 import { deskPanel } from "@/components/desk-panel";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { requireUser } from "@/lib/auth-guards";
+import { requireRole } from "@/lib/auth-guards";
 import { getAuthors, getCategories, getFollowing } from "@/lib/queries";
 import { cn } from "cn";
 
@@ -19,7 +19,7 @@ export default function FollowingPage() {
 }
 
 async function Following () {
-    const user = await requireUser();
+    const user = await requireRole(["USER"]);
     const [following, categories, authors] = await Promise.all([getFollowing(user.id),
         getCategories(), getAuthors()]);
     const followedSections = new Set(following.categories.map((item) => item.id));

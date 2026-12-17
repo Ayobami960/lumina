@@ -34,7 +34,7 @@ export default function NewArticlePage() {
 }
 
 async function NewStory() {
-    await requireRole(["WRITER", "ADMIN"]);
+    await requireRole(["WRITER"]);
     const categories = await getCategories();
     return (
         <div className="space-y-6">

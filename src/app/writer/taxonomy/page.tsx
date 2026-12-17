@@ -20,7 +20,7 @@ export default function TaxonomyPage() {
 
 
 async function Taxonomy() {
-    await requireRole(["WRITER", "ADMIN"]);
+    await requireRole(["WRITER"]);
     const [categories, tags] = await Promise.all([getCategories(), getTags()]);
 
     return (

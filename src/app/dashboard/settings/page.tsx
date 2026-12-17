@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { ProfileForm } from "@/components/profile-form";
 import { deskPanel } from "@/components/desk-panel";
-import { requireUser } from "@/lib/auth-guards";
+import { requireRole } from "@/lib/auth-guards";
 import { cn } from "@/lib/utils";
 import { NewsletterToggle } from "@/components/newsletter-toggle";
 import { prisma } from "@/lib/prisma";
@@ -33,7 +33,7 @@ function dateValue(value: Date | string | null | undefined): string {
 }
 
 async function Profile() {
-  const user = await requireUser();
+  const user = await requireRole(["USER"]);
   const subscriber = await prisma.subscriber.findUnique({ where: { email: user.email },
     select: { unsubscribedAt: true }});
 

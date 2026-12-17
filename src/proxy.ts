@@ -1,24 +1,14 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 
 import { prisma } from "@/lib/prisma";
+import { homeForRole, requiredRoleFor } from "@/lib/roles";
 
-
-/*Route Constants*/
-
+/* Route Constants */
 
 const AUTH_ROUTES = ["/login", "/register"];
 
-const PROTECTED_ROUTES = [
-  "/admin",
-  "/writer",
-  "/dashboard",
-];
-
-
-/*Cookie Helpers*/
-
+/* Cookie Helpers */
 
 function getSessionCookies(request: NextRequest) {
   return request.cookies
@@ -45,61 +35,31 @@ function clearSessionCookies(
   return response;
 }
 
-
-/*Route Helpers*/
-
-
-function isProtectedRoute(pathname: string): boolean {
-  return PROTECTED_ROUTES.some(
-    (route) =>
-      pathname === route ||
-      pathname.startsWith(`${route}/`)
-  );
-}
+/* Route Helpers */
 
 function isAuthRoute(pathname: string): boolean {
   return AUTH_ROUTES.some(
-    (route) =>
-      pathname === route ||
-      pathname.startsWith(`${route}/`)
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
   );
 }
 
 function loginUrl(request: NextRequest) {
   const login = new URL("/login", request.url);
 
-  const nextPath =
-    request.nextUrl.pathname + request.nextUrl.search;
+  const nextPath = request.nextUrl.pathname + request.nextUrl.search;
 
   login.searchParams.set("next", nextPath);
 
   return login;
 }
 
-function getDashboardRoute(role: string): string {
-  switch (role) {
-    case "ADMIN":
-      return "/admin";
-
-    case "WRITER":
-      return "/writer";
-
-    case "USER":
-      return "/dashboard";
-
-    default:
-      return "/";
-  }
-}
-
-
-/*Proxy Handler*/
-
+/* Proxy Handler */
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
-  const protectedRoute = isProtectedRoute(pathname);
+  const requiredRole = requiredRoleFor(pathname);
+  const protectedRoute = requiredRole !== null;
   const authRoute = isAuthRoute(pathname);
 
   // Public routes.
@@ -143,7 +103,7 @@ export async function proxy(request: NextRequest) {
       : response;
   }
 
-  // Verify user against database.
+  // Verify user against the database. The database role is authoritative.
   const user = await prisma.user.findUnique({
     where: {
       id: token.sub,
@@ -164,47 +124,25 @@ export async function proxy(request: NextRequest) {
     return clearSessionCookies(response, request);
   }
 
+  /* Role-Based Access Control: each desk is exclusive to one role. */
 
-  /*Role-Based Access Control*/
-
-
-  // ADMIN routes: ADMIN only.
-  if (
-    (pathname === "/admin" || pathname.startsWith("/admin/")) &&
-    user.role !== "ADMIN"
-  ) {
-    return NextResponse.redirect(new URL("/", request.url));
-  }
-
-  // WRITER routes: WRITER only.
-  if (
-    (pathname === "/writer" || pathname.startsWith("/writer/")) &&
-    user.role !== "WRITER"
-  ) {
-    return NextResponse.redirect(new URL("/", request.url));
-  }
-
-  // Dashboard routes: USER only.
-  if (
-    (pathname === "/dashboard" ||
-      pathname.startsWith("/dashboard/")) &&
-    user.role !== "USER"
-  ) {
-    return NextResponse.redirect(new URL("/", request.url));
+  if (requiredRole && user.role !== requiredRole) {
+    return NextResponse.redirect(
+      new URL(homeForRole(user.role), request.url)
+    );
   }
 
   // Redirect authenticated users away from login/register.
   if (authRoute) {
     return NextResponse.redirect(
-      new URL(getDashboardRoute(user.role), request.url)
+      new URL(homeForRole(user.role), request.url)
     );
   }
 
   return NextResponse.next();
 }
 
-
-/*Matcher*/
+/* Matcher */
 
 export const config = {
   matcher: [

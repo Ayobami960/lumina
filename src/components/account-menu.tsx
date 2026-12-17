@@ -44,26 +44,29 @@ export async function HeaderMobileNav() {
 export async function HeaderAction() {
   const user = await currentUser();
 
-  const isGuest = !user;
-  const isRegularUser = user?.role === "USER";
-
-  const href = isGuest
+  const href = !user
     ? "/register"
-    : isRegularUser
-      ? "/dashboard"
-      : "/writer";
+    : user.role === "ADMIN"
+      ? "/admin"
+      : user.role === "WRITER"
+        ? "/writer"
+        : "/dashboard";
 
-  const label = isGuest
+  const label = !user
     ? "Join"
-    : isRegularUser
-      ? "Your desk"
-      : "Write";
+    : user.role === "ADMIN"
+      ? "Admin"
+      : user.role === "WRITER"
+        ? "Write"
+        : "Your desk";
 
-  const shortLabel = isGuest
+  const shortLabel = !user
     ? "Join"
-    : isRegularUser
-      ? "Desk"
-      : "Write";
+    : user.role === "ADMIN"
+      ? "Admin"
+      : user.role === "WRITER"
+        ? "Write"
+        : "Desk";
 
   return (
     <div className="flex shrink-0 items-center gap-1">

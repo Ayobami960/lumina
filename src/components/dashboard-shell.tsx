@@ -33,7 +33,6 @@ import {
   Settings,
   ShieldCheck,
   Users,
-  LayoutGrid,
   Menu,
   ExternalLink,
 } from "lucide-react";
@@ -59,7 +58,7 @@ const desks = {
       { href: "/admin/users", label: "Users", icon: Users },
       { href: "/admin/content", label: "Content", icon: ShieldCheck },
       { href: "/admin/comments", label: "Comments", icon: MessageSquare },
-      { href: "/admin/subscriber", label: "Newsletter", icon: Mail },
+      { href: "/admin/subscribers", label: "Newsletter", icon: Mail },
       { href: "/admin/settings", label: "Settings", icon: Settings },
     ],
   },
@@ -97,27 +96,6 @@ export function DashboardShell({
 }) {
   const pathname = usePathname();
   const config = desks[desk];
-
-  const switches = [
-    {
-      href: "/dashboard",
-      label: "Reader desk",
-      icon: LayoutGrid,
-      show: true,
-    },
-    {
-      href: "/writer",
-      label: "Writer desk",
-      icon: PenLine,
-      show: desk !== "writer",
-    },
-    {
-      href: "/admin",
-      label: "Admin desk",
-      icon: ShieldCheck,
-      show: desk !== "admin" && user.role === "ADMIN",
-    },
-  ].filter((item) => item.show);
 
   return (
     <div className="min-h-screen bg-muted/60 p-2 sm:p-4">
@@ -171,24 +149,6 @@ export function DashboardShell({
                         )}
                       >
                         <Icon className="size-4 shrink-0" />
-                        {link.label}
-                      </Link>
-                    </SheetClose>
-                  );
-                })}
-
-                <Separator className="my-3" />
-
-                {switches.map((link) => {
-                  const Icon = link.icon;
-
-                  return (
-                    <SheetClose  key={link.href}>
-                      <Link
-                        href={link.href}
-                        className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                      >
-                        <Icon className="size-4" />
                         {link.label}
                       </Link>
                     </SheetClose>
@@ -253,28 +213,6 @@ export function DashboardShell({
 
           {/* Right-side actions */}
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
-
-            {/* Desk switching */}
-            <div className="hidden items-center gap-1 xl:flex">
-              {switches.map((link) => {
-                const Icon = link.icon;
-
-                return (
-                  <Button
-                    key={link.href}
-                    variant="ghost"
-                    size="sm"
-                    
-                    className="h-9 gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground hover:text-foreground"
-                  >
-                    <Link href={link.href} className="flex  gap-2">
-                      <Icon className="size-4" />
-                      {link.label}
-                    </Link>
-                  </Button>
-                );
-              })}
-            </div>
 
             {/* View website */}
             <Button

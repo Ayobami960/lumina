@@ -255,50 +255,89 @@ export const {
     /**
      * Store the authenticated user information in the JWT.
      */
-    async jwt({ token, user, account }) {
-      // Credentials authentication.
-      if (account?.provider === "credentials" && user) {
-        token.sub = user.id;
-        token.role = user.role;
 
-        return token;
-      }
-
-      // OAuth authentication.
-      const email = (
-        user?.email ?? token.email
-      )?.trim().toLowerCase();
-
-      if (
-        email &&
-        account &&
-        account.provider !== "credentials"
-      ) {
-        const dbUser = await prisma.user.findUnique({
-          where: {
-            email,
-          },
-        });
-
-        if (dbUser && !dbUser.banned) {
+        async jwt({ token, user, account }) {
+          const email = (
+            user?.email ?? token.email
+          )?.trim().toLowerCase();
+    
+          // Authorization-sensitive fields come from the database, not a login-time
+          // or cached JWT value. This keeps session role data synchronized after
+          // credentials or admin role changes.
+          const dbUser = token.sub
+            ? await prisma.user.findUnique({
+                where: { id: token.sub },
+              })
+            : email
+              ? await prisma.user.findUnique({
+                  where: { email },
+                })
+              : null;
+    
+          if (!dbUser || dbUser.banned) {
+            token.sub = undefined;
+            token.role = undefined;
+            return token;
+          }
+    
           token.sub = dbUser.id;
           token.role = dbUser.role;
           token.name = dbUser.name;
           token.email = dbUser.email;
           token.picture = dbUser.image;
-        }
-      }
+    
+          // Explicitly handle initial credentials/OAuth sign-in values only as
+          // fallbacks. The database lookup above is authoritative.
+          if (account?.provider === "credentials" && user?.id) {
+            token.sub = dbUser.id;
+          }
+    
+          return token;
+        },
+    // async jwt({ token, user, account }) {
+    //   // Credentials authentication.
+    //   if (account?.provider === "credentials" && user) {
+    //     token.sub = user.id;
+    //     token.role = user.role;
 
-      return token;
-    },
+    //     return token;
+    //   }
+
+    //   // OAuth authentication.
+    //   const email = (
+    //     user?.email ?? token.email
+    //   )?.trim().toLowerCase();
+
+    //   if (
+    //     email &&
+    //     account &&
+    //     account.provider !== "credentials"
+    //   ) {
+    //     const dbUser = await prisma.user.findUnique({
+    //       where: {
+    //         email,
+    //       },
+    //     });
+
+    //     if (dbUser && !dbUser.banned) {
+    //       token.sub = dbUser.id;
+    //       token.role = dbUser.role;
+    //       token.name = dbUser.name;
+    //       token.email = dbUser.email;
+    //       token.picture = dbUser.image;
+    //     }
+    //   }
+
+    //   return token;
+    // },
 
     /**
      * Expose authenticated user information to the session.
      */
     session({ session, token }) {
-      if (session.user && token.sub) {
+      if (session.user && token.sub && token.role) {
         session.user.id = token.sub;
-        session.user.role = token.role ?? "USER";
+        session.user.role = token.role;
       }
 
       return session;

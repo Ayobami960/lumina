@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { deskPanel } from "@/components/desk-panel";
 import { EmptyState } from "@/components/empty-slate";
 import { PageSkeleton } from "@/components/page-skeleton";
-import { requireUser } from "@/lib/auth-guards";
+import { requireRole } from "@/lib/auth-guards";
 import { getAttempts } from "@/lib/queries";
 import { cn } from "cn";
 
@@ -18,7 +18,7 @@ export default function QuizzesPage() {
 }
 
 async function QuizList() {
-    const user = await requireUser();
+    const user = await requireRole(["USER"]);
     const attempts = await getAttempts(user.id);
     return (
         <div>

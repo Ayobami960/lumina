@@ -30,8 +30,8 @@ export default function WriterPage() {
 }
 
 async function Stories() {
-    const user = await requireRole(["WRITER", "ADMIN"]);
-    const articles = await getWritableArticles(user.id, user.role === "ADMIN");
+    const user = await requireRole(["WRITER"]);
+    const articles = await getWritableArticles(user.id, false);
     const counts = {
         PUBLISHED: articles.filter((article) => article.status === "PUBLISHED").length,
         SCHEDULED: articles.filter((article) => article.status === "SCHEDULED").length,
@@ -42,10 +42,7 @@ async function Stories() {
         <div className="space-y-8">
             <DeskHeading
                 title="Stories"
-                description={user.role === "ADMIN" ?
-                    "Every story on Lumina. Drafts stay off the site until they are published." :
-                    "Your draft, scheduled pieces, and what is already live"
-                }
+                description="Your draft, scheduled pieces, and what is already live"
                 action={
                     <Button size="lg" className="rounded-full px-4">
                         <Link href="/writer/new" className="flex  gap-2">

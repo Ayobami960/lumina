@@ -5,7 +5,7 @@ import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { deskPanel } from "@/components/desk-panel";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { requireUser } from "@/lib/auth-guards";
+import { requireRole } from "@/lib/auth-guards";
 import { monthChange, monthCounts } from "@/lib/logic";
 import { getAttempts, getBookmarks, getHistory } from "@/lib/queries";
 import { cn } from "cn";
@@ -23,7 +23,7 @@ export default function DeskPage() {
 }
 
 async function DeskHome() {
-    const user = await requireUser();
+    const user = await requireRole(["USER"]);
     const [saved, history, attempts] = await Promise.all([getBookmarks(user.id), getHistory(user.id), getAttempts(user.id)]);
     const now = new Date();
     const year = now.getFullYear();

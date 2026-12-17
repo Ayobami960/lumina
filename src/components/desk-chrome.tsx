@@ -2,7 +2,7 @@
 
 import { signOut } from "next-auth/react";
 import { format } from "date-fns";
-import { Bell, Clock3, Heart, Home, LayoutGrid, ListChecks, LogOut, PenLine, Search, Settings } from "lucide-react";
+import { Bell, Clock3, Heart, Home, LayoutGrid, ListChecks, LogOut, Search, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -182,13 +182,6 @@ export function DeskChrome({
                                     {item.label}
                                 </Link>
                             ))}
-                            {role !== "USER" ? (
-                                <Link href="/writer" className="inline-flex h-9 shrink-0 items-center gap-2
-                                rounded-full bg-card px-3 text-sm text-muted-foreground">
-                                    <PenLine className="size-4" />
-                                    Writer desk
-                                </Link>
-                            ) : null}
                             <button
                                 type="button"
                                 className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full border

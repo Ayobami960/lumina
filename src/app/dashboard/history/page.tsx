@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { deskPanel } from "@/components/desk-panel";
 import { EmptyState } from "@/components/empty-slate";
 import { PageSkeleton } from "@/components/page-skeleton";
-import { requireUser } from "@/lib/auth-guards";
+import { requireRole } from "@/lib/auth-guards";
 import { getHistory } from "@/lib/queries";
 import { cn } from "cn";
 
@@ -18,7 +18,7 @@ export default function HistoryPage() {
 }
 
 async function HistoryList() {
-    const user = await requireUser();
+    const user = await requireRole(["USER"]);
     const history = await getHistory(user.id)
     return (
         <div>

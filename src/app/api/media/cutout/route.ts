@@ -8,7 +8,7 @@ const bodySchema = z.object({ url: z.string().url() });
 
 export async function POST(request: Request) {
     const user = await currentUser();
-    if (!user || (user.role !== "WRITER" && user.role !== "ADMIN")) {
+    if (!user || user.role !== "WRITER") {
         return NextResponse.json({ error: "Sign in as a writer"}, { status: 401});
     }
 

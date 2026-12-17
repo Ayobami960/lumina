@@ -337,6 +337,7 @@ export async function getCommentQueue() {
         take: 100,
         select: {
             id: true,
+            body: true,
             hidden: true,
             createdAt: true,
             user: { select: { name: true, email: true } },

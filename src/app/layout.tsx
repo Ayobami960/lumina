@@ -43,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistMono.variable} ${openSans.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col "  cz-shortcut-listen="true">
+      <body className="min-h-full flex flex-col " suppressHydrationWarning>
         <Providers>
           {children}
         </Providers>

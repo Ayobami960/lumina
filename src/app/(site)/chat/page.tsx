@@ -16,7 +16,7 @@ export default function ChatPage({ searchParams }: { searchParams: Search }) {
             <header>
                 <p className="text-sm font-medium text-primary">Reader assistant</p>
                 <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Ask Lumina</h1>
-                <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+                <p className="mt-2 mb-5 max-w-2xl text-sm text-muted-foreground">
                     Ask for a topic or a place to start.
                     Your chats ar saved on this device, or to your account when you are signed
                     in.

@@ -234,7 +234,7 @@ function Stories({ articles }: { articles: ArticleCardData[]}) {
                     </Reveal>
                 ))}
             </div>
-            <Reveal className="mt-12 flex justify-center">
+            <Reveal className="mt-12 mb-6 md:mb-10 flex justify-center">
                 <Link href="/articles" className="group inline-flex h-11 items-center gap-2
                 rounded-full border bg-card pr-2 pl-5 text-sm font-medium shadow-sm transition
                 duration-500 ease-in-out hover:border-foreground/25 hover:shadow-md">

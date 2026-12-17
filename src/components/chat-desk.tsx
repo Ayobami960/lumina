@@ -564,7 +564,7 @@ export function ChatDesk({
       />
       <div className="flex items-center justify-between gap-5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="relative grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#f2a877] to-[#c06b3d] text-neutral-950 shadow-[0_0_24px_rgba(242,168,119,0.45)]">
+          <span className="relative grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#f2a877] to-[#c06b3d] text-neutral-950 shadow-[0_0_24px_rgba(242,168,119,0.45)]">
             <AskIcon className="size-5" />
           </span>
           <span className="min-w-0">
@@ -615,46 +615,47 @@ export function ChatDesk({
       </div>
     </div>
   );
-
   const empty = (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-4 pt-7">
-      <p className="text-sm font-medium text-primary">{greeting()}</p>
-      <p className="mt-1 text-balance text-2xl font-semibold leading-tight">
-        {contextStory
-          ? "Want the short version of this story?"
-          : "What are you in the mood to read?"}
-      </p>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        {contextStory
-          ? "I can summarize it, pull out the key points, or find what to read next."
-          : "Ask for a topic, a quick read, a summary, or anything about how Lumina works."}
-      </p>
+    <div className="@container min-h-0 w-full min-w-0 flex-1 overflow-y-auto overflow-x-hidden scrollbar-none">
+      <div className="mx-auto w-full max-w-2xl px-4 py-5 @sm:px-5 @sm:py-7">
+        <p className="text-sm font-medium text-primary">{greeting()}</p>
+        <p className="mt-1 text-balance text-xl font-semibold leading-tight @sm:text-2xl">
+          {contextStory
+            ? "Want the short version of this story?"
+            : "What are you in the mood to read?"}
+        </p>
+        <p className="mt-2 text-pretty text-[13px] leading-relaxed text-muted-foreground @sm:text-sm">
+          {contextStory
+            ? "I can summarize it, pull out the key points, or find what to read next."
+            : "Ask for a topic, a quick read, a summary, or anything about how Lumina works."}
+        </p>
 
-      <div className="mt-5 grid gap-2">
-        {starters.map((starter, index) => (
-          <button
-            key={starter.text}
-            type="button"
-            onClick={() => void ask(starter.text)}
-            disabled={busy}
-            className="group flex items-center gap-3 rounded-2xl border bg-background px-3.5 py-2.5 text-left text-sm transition duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm disabled:opacity-50 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2"
-            style={{ animationDelay: `${index * 50}ms`, animationDuration: "500ms" }}
-          >
-            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary [&_svg]:size-4">
-              {starter.icon}
-            </span>
-            <span className="min-w-0 flex-1 truncate font-medium">
-              {starter.text}
-            </span>
-            <ArrowUp className="size-4 shrink-0 rotate-45 text-muted-foreground opacity-0 transition group-hover:opacity-100" />
-          </button>
-        ))}
+        <div className="mt-4 grid grid-cols-1 gap-2 @lg:grid-cols-2">
+          {starters.map((starter, index) => (
+            <button
+              key={starter.text}
+              type="button"
+              onClick={() => void ask(starter.text)}
+              disabled={busy}
+              className="group flex w-full min-w-0 items-center gap-2.5 rounded-2xl border bg-background p-2.5 text-left text-[13px] transition duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-50 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 @sm:gap-3 @sm:text-sm"
+              style={{ animationDelay: `${index * 50}ms`, animationDuration: "500ms" }}
+            >
+              <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary [&_svg]:size-4">
+                {starter.icon}
+              </span>
+              <span className="min-w-0 flex-1 text-pretty wrap-break-word font-medium leading-snug">
+                {starter.text}
+              </span>
+              <ArrowUp className="hidden size-4 shrink-0 rotate-45 text-muted-foreground opacity-0 transition group-hover:opacity-100 @xs:block" />
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
 
   const conversation = (
-    <ScrollArea className="min-h-0 flex-1">
+    <ScrollArea className="min-h-0 flex-1 ">
       <ol className="space-y-5 px-4 py-4" aria-live="polite">
         {messages.map((message, index) =>
           message.role === "user" ? (
@@ -671,7 +672,7 @@ export function ChatDesk({
               key={`${index}-${message.role}`}
               className="group/message flex gap-2.5 motion-safe:animate-in motion-safe:fade-in"
             >
-              <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#f2a877] to-[#c06b3d] text-neutral-950">
+              <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#f2a877] to-[#c06b3d] text-neutral-950">
                 <AiMark className="size-4" />
               </span>
               <div className="min-w-0 flex-1">
@@ -785,7 +786,7 @@ export function ChatDesk({
           maxLength={1000}
           autoComplete="off"
           placeholder={contextStory ? "Ask about this story…" : "Ask about a story or topic…"}
-          className="max-h-32 min-h-9 flex-1 resize-none bg-transparent py-2 text-base outline-none placeholder:text-muted-foreground sm:text-sm"
+          className="max-h-32 min-h-9 flex-1 resize-none bg-transparent py-2 text-base outline-none placeholder:text-muted-foreground sm:text-sm scrollbar-none"
         />
 
         {busy ? (
@@ -888,7 +889,7 @@ export function ChatDesk({
   const maxLearned = Math.max(1, ...learned.map((item) => item.count));
 
   const tune = (
-    <ScrollArea className="min-h-8 flex-1">
+    <ScrollArea className="min-h-8 flex-1 ">
       <div className="space-y-6 px-6 py-5">
         <div>
           <p className="text-base font-semibold tracking-tight">Tune your picks</p>
@@ -1034,7 +1035,7 @@ export function ChatDesk({
 
   if (variant === "page") {
     return (
-      <div className="grid h-[min(48rem,calc(100svh-9rem))] min-h-[30rem] overflow-hidden rounded-[1.75rem] border bg-card shadow-[0_24px_70px_-32px_rgba(12,12,14,0.35)] lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="grid h-[min(48rem,calc(100svh-9rem))] min-h-120 overflow-hidden rounded-[1.75rem] border bg-card shadow-[0_24px_70px_-32px_rgba(12,12,14,0.35)] lg:grid-cols-[17rem_minmax(0,1fr)]">
         <aside className="hidden min-h-0 flex-col border-r bg-muted/10 lg:flex">
           {threadList}
         </aside>

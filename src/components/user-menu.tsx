@@ -15,11 +15,10 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   useCallback,
-  useEffect,
-  useSyncExternalStore,
+  useState,
   type ReactNode,
 } from "react";
 
@@ -28,6 +27,7 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 
 import {
   DropdownMenu,
@@ -39,12 +39,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import type { RoleName } from "@/types";
-
-import {
-  accountMenuOpen,
-  setAccountMenuOpen,
-  subscribeAccountMenu,
-} from "@/lib/account-menu-store";
 
 // Generate user initials.
 function initials(name: string): string {
@@ -77,23 +71,12 @@ export function UserMenu({
   role,
 }: UserMenuProps) {
   const router = useRouter();
-  const pathname = usePathname();
-
-  const open = useSyncExternalStore(
-    subscribeAccountMenu,
-    accountMenuOpen,
-    () => false
-  );
-
-  // Close the account menu after route navigation.
-  useEffect(() => {
-    setAccountMenuOpen(false);
-  }, [pathname]);
+  const [open, setOpen] = useState(false);
 
   // Handle navigation.
   const navigateTo = useCallback(
     (href: string) => {
-      setAccountMenuOpen(false);
+      setOpen(false);
       router.push(href);
     },
     [router]
@@ -117,7 +100,7 @@ export function UserMenu({
 
   // Handle logout.
   const handleSignOut = async () => {
-    setAccountMenuOpen(false);
+    setOpen(false);
 
     await signOut({
       callbackUrl: "/",
@@ -127,11 +110,13 @@ export function UserMenu({
   return (
     <DropdownMenuTrigger
       isOpen={open}
-      onOpenChange={setAccountMenuOpen}
+      onOpenChange={setOpen}
     >
       {/* Account trigger */}
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon"
         className="size-9 shrink-0 overflow-hidden rounded-full border border-border p-0 outline-none transition hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring"
         aria-label={`Account menu for ${name}`}
       >
@@ -144,7 +129,7 @@ export function UserMenu({
             {initials(name)}
           </AvatarFallback>
         </Avatar>
-      </button>
+      </Button>
 
       {/* Dropdown content */}
       <DropdownMenu

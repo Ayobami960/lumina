@@ -261,9 +261,9 @@ function Slide({ article, position, total, state} : { article: ArticleCardData; 
     return (
         <article
         className={`hero-slide absolute inset-0 ${active
-            ? "z-20 opacity-100 transition-opacity duration-[1400ms] ease-cinema"
+            ? "z-20 opacity-100 transition-opacity duration-1400 ease-cinema"
             : state === "previous"
-                ? "pointer-events-none z-10 opacity-0 transition-opacity duration-[1400ms] ease-cinema"
+                ? "pointer-events-none z-10 opacity-0 transition-opacity duration-1400 ease-cinema"
                 : "invisible pointer-events-none z-0 opacity-0"}`}
             data-active={active}
             aria-roledescription="slide"
@@ -291,7 +291,7 @@ function Slide({ article, position, total, state} : { article: ArticleCardData; 
             sm:pb-12 lg:pr-[26rem] lg:pb-14 xl:px-16 xl:pr-112">
                 <div className="hero-rise flex flex-wrap items-center gap-2.5" style={{ "--d": "0.12s"} as CSSProperties}>
                     <Link href={`/category/${article.categorySlug}`} className="rounded-full bg-primary
-                    uppercase transition hover:brightness-110">
+                    px-3 py-1 text-[11px] font-semibold tracking-[0.14rem] text-primary-foreground uppercase transition hover:brightness-110 ">
                         {article.categoryName}
                     </Link>
                     <span className="text-xs font-medium tracking-[0.14em] text-white/70 uppercase">
